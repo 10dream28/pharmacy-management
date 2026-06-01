@@ -1,0 +1,33 @@
+# Maven
+target/
+*.jar
+*.war
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Temp
+*.tmp
+~$*
+gen_docx.*
+
+# Build output
+out/
+web/
+
+# Reports & docs (not code)
+实验报告.*
+report.*
+*.docx

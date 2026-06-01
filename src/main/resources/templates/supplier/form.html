@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${supplier.id == null} ? '新增供应商' : '编辑供应商'">供应商表单</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-primary fixed-top">
+        <a class="navbar-brand" href="/index"><i class="fa fa-medkit"></i> 药房管理系统</a>
+        <ul class="navbar-nav ml-auto"><li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle text-white" href="#" data-toggle="dropdown"><i class="fa fa-user-circle"></i> <span th:text="${session.loginUser?.realName}"></span></a>
+            <div class="dropdown-menu dropdown-menu-right"><a class="dropdown-item" href="/logout"><i class="fa fa-sign-out"></i> 退出登录</a></div>
+        </li></ul>
+    </nav>
+    <div class="sidebar">
+        <div class="nav-header">主菜单</div><a class="nav-link" href="/index"><i class="fa fa-dashboard"></i> 系统首页</a>
+        <div class="nav-header">业务管理</div><a class="nav-link" href="/sales/list"><i class="fa fa-shopping-cart"></i> 销售管理</a>
+        <a class="nav-link" href="/purchase/list"><i class="fa fa-truck"></i> 采购管理</a><a class="nav-link" href="/stock/list"><i class="fa fa-cubes"></i> 库存管理</a>
+        <div class="nav-header">基础数据</div><a class="nav-link" href="/drug/list"><i class="fa fa-medkit"></i> 药品管理</a>
+        <a class="nav-link active" href="/supplier/list"><i class="fa fa-building"></i> 供应商管理</a>
+        <div class="nav-header">系统管理</div><a class="nav-link" href="/user/list"><i class="fa fa-users"></i> 用户管理</a>
+    </div>
+    <div class="main-content">
+        <h4 class="mb-4"><i class="fa fa-building"></i> <span th:text="${supplier.id == null} ? '新增供应商' : '编辑供应商'"></span></h4>
+        <div class="card"><div class="card-body">
+            <form th:action="${supplier.id == null} ? @{/supplier/add} : @{/supplier/edit}" method="post">
+                <input type="hidden" name="id" th:value="${supplier.id}">
+                <div class="row">
+                    <div class="col-md-6"><div class="form-group">
+                        <label class="form-label">供应商名称 <span class="text-danger">*</span></label>
+                        <input type="text" name="supplierName" class="form-control" th:value="${supplier.supplierName}" required>
+                    </div></div>
+                    <div class="col-md-6"><div class="form-group">
+                        <label class="form-label">联系人</label>
+                        <input type="text" name="contactPerson" class="form-control" th:value="${supplier.contactPerson}">
+                    </div></div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4"><div class="form-group">
+                        <label class="form-label">联系电话</label>
+                        <input type="text" name="phone" class="form-control" th:value="${supplier.phone}">
+                    </div></div>
+                    <div class="col-md-4"><div class="form-group">
+                        <label class="form-label">邮箱</label>
+                        <input type="email" name="email" class="form-control" th:value="${supplier.email}">
+                    </div></div>
+                    <div class="col-md-4"><div class="form-group">
+                        <label class="form-label">地址</label>
+                        <input type="text" name="address" class="form-control" th:value="${supplier.address}">
+                    </div></div>
+                </div>
+                <hr>
+                <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> 保存</button>
+                <a href="/supplier/list" class="btn btn-secondary">返回</a>
+            </form>
+        </div></div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

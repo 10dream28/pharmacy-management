@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统首页 - 药房管理系统</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <nav class="navbar navbar-dark bg-primary fixed-top">
+        <a class="navbar-brand" href="/index"><i class="fa fa-medkit"></i> 药房管理系统</a>
+        <ul class="navbar-nav ml-auto flex-row">
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle text-white" href="#" data-toggle="dropdown">
+                    <i class="fa fa-user-circle"></i>
+                    <span th:text="${session.loginUser?.realName}">管理员</span>
+                    <small class="text-white-50" th:text="'(' + ${session.loginUser?.role} + ')'"></small>
+                </a>
+                <div class="dropdown-menu dropdown-menu-right">
+                    <a class="dropdown-item" href="/logout"><i class="fa fa-sign-out"></i> 退出登录</a>
+                </div>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- 侧边栏 -->
+    <div class="sidebar">
+        <div class="nav-header">主菜单</div>
+        <a class="nav-link active" href="/index"><i class="fa fa-dashboard"></i> 系统首页</a>
+        <div class="nav-header">业务管理</div>
+        <a class="nav-link" href="/sales/list"><i class="fa fa-shopping-cart"></i> 销售管理</a>
+        <a th:if="${session.loginUser.role == 'admin'}" class="nav-link" href="/purchase/list"><i class="fa fa-truck"></i> 采购管理</a>
+        <a class="nav-link" href="/stock/list"><i class="fa fa-cubes"></i> 库存管理</a>
+        <th:block th:if="${session.loginUser.role == 'admin'}">
+        <div class="nav-header">基础数据</div>
+        <a class="nav-link" href="/drug/list"><i class="fa fa-medkit"></i> 药品管理</a>
+        <a class="nav-link" href="/supplier/list"><i class="fa fa-building"></i> 供应商管理</a>
+        <div class="nav-header">系统管理</div>
+        <a class="nav-link" href="/user/list"><i class="fa fa-users"></i> 用户管理</a>
+        </th:block>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-content" th:object="${session.loginUser}">
+        <h4 class="mb-4"><i class="fa fa-dashboard"></i> 系统首页</h4>
+
+        <div th:if="${param.denied != null}" class="alert alert-warning">
+            <i class="fa fa-lock"></i> 权限不足！您当前是操作员角色，无法访问该功能。如需使用请联系管理员。
+        </div>
+
+        <!-- 欢迎信息 -->
+        <div class="alert alert-info">
+            <i class="fa fa-info-circle"></i>
+            欢迎回来，<strong th:text="*{realName}"></strong>！您当前的角色是
+            <span class="badge badge-primary" th:text="*{role == 'admin'} ? '管理员' : '操作员'"></span>
+        </div>
+
+        <!-- 统计卡片 -->
+        <div class="row">
+            <div class="col-md-3">
+                <div class="stat-card primary">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="stat-value" th:text="${todayOrderCount}">0</div>
+                            <div class="stat-label">今日销售单数</div>
+                        </div>
+                        <div class="stat-icon"><i class="fa fa-file-text"></i></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card success">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="stat-value" th:text="${'¥' + todayAmount}">¥0.00</div>
+                            <div class="stat-label">今日销售额</div>
+                        </div>
+                        <div class="stat-icon"><i class="fa fa-cny"></i></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card warning">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="stat-value" th:text="${lowStockCount}">0</div>
+                            <div class="stat-label">低库存预警</div>
+                        </div>
+                        <div class="stat-icon"><i class="fa fa-exclamation-triangle"></i></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card primary">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="stat-value">
+                                <span th:text="${#calendars.format(#calendars.createNow(), 'HH:mm')}"></span>
+                            </div>
+                            <div class="stat-label">当前时间</div>
+                        </div>
+                        <div class="stat-icon"><i class="fa fa-clock-o"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 低库存预警 -->
+        <div class="card" th:if="${lowStockCount > 0}">
+            <div class="card-header text-danger">
+                <i class="fa fa-exclamation-triangle"></i> 低库存预警
+                <span class="badge badge-danger" th:text="${lowStockCount}"></span>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>药品编码</th>
+                            <th>药品名称</th>
+                            <th>当前库存</th>
+                            <th>最低阈值</th>
+                            <th>状态</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="stock : ${lowStockList}" class="low-stock">
+                            <td th:text="${stock.drugCode}"></td>
+                            <td th:text="${stock.drugName}"></td>
+                            <td><span class="badge badge-danger" th:text="${stock.currentQuantity}"></span></td>
+                            <td th:text="${stock.minThreshold}"></td>
+                            <td><span class="badge badge-warning">需补货</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 近7天销售趋势 -->
+        <div class="card">
+            <div class="card-header"><i class="fa fa-line-chart"></i> 近7天销售趋势</div>
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(weeklyTrend)}" class="text-muted text-center py-3">
+                    暂无销售数据
+                </div>
+                <table class="table table-sm" th:if="${!#lists.isEmpty(weeklyTrend)}">
+                    <thead>
+                        <tr><th>日期</th><th>销售额</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${weeklyTrend}">
+                            <td th:text="${item.date}"></td>
+                            <td th:text="${'¥' + item.amount}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/common.js}"></script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${drug.id == null} ? '新增药品' : '编辑药品'">药品表单 - 药房管理系统</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-primary fixed-top">
+        <a class="navbar-brand" href="/index"><i class="fa fa-medkit"></i> 药房管理系统</a>
+        <ul class="navbar-nav ml-auto flex-row">
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle text-white" href="#" data-toggle="dropdown">
+                    <i class="fa fa-user-circle"></i> <span th:text="${session.loginUser?.realName}"></span>
+                </a>
+                <div class="dropdown-menu dropdown-menu-right">
+                    <a class="dropdown-item" href="/logout"><i class="fa fa-sign-out"></i> 退出登录</a>
+                </div>
+            </li>
+        </ul>
+    </nav>
+
+    <div class="sidebar">
+        <div class="nav-header">主菜单</div>
+        <a class="nav-link" href="/index"><i class="fa fa-dashboard"></i> 系统首页</a>
+        <div class="nav-header">业务管理</div>
+        <a class="nav-link" href="/sales/list"><i class="fa fa-shopping-cart"></i> 销售管理</a>
+        <a class="nav-link" href="/purchase/list"><i class="fa fa-truck"></i> 采购管理</a>
+        <a class="nav-link" href="/stock/list"><i class="fa fa-cubes"></i> 库存管理</a>
+        <div class="nav-header">基础数据</div>
+        <a class="nav-link active" href="/drug/list"><i class="fa fa-medkit"></i> 药品管理</a>
+        <a class="nav-link" href="/supplier/list"><i class="fa fa-building"></i> 供应商管理</a>
+        <div class="nav-header">系统管理</div>
+        <a class="nav-link" href="/user/list"><i class="fa fa-users"></i> 用户管理</a>
+    </div>
+
+    <div class="main-content">
+        <h4 class="mb-4">
+            <i class="fa fa-medkit"></i>
+            <span th:text="${drug.id == null} ? '新增药品' : '编辑药品'"></span>
+        </h4>
+
+        <div class="card">
+            <div class="card-body">
+                <form th:action="${drug.id == null} ? @{/drug/add} : @{/drug/edit}" method="post">
+                    <input type="hidden" name="id" th:value="${drug.id}">
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">药品编码 <span class="text-danger">*</span></label>
+                                <input type="text" name="drugCode" class="form-control" th:value="${drug.drugCode}"
+                                       required placeholder="如：YP000001">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">药品名称 <span class="text-danger">*</span></label>
+                                <input type="text" name="drugName" class="form-control" th:value="${drug.drugName}"
+                                       required placeholder="药品名称">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="form-label">分类 <span class="text-danger">*</span></label>
+                                <select name="category" class="form-control" required>
+                                    <option value="">请选择分类</option>
+                                    <option value="处方药" th:selected="${drug.category == '处方药'}">处方药</option>
+                                    <option value="非处方药" th:selected="${drug.category == '非处方药'}">非处方药</option>
+                                    <option value="中药" th:selected="${drug.category == '中药'}">中药</option>
+                                    <option value="中成药" th:selected="${drug.category == '中成药'}">中成药</option>
+                                    <option value="保健品" th:selected="${drug.category == '保健品'}">保健品</option>
+                                    <option value="医疗器械" th:selected="${drug.category == '医疗器械'}">医疗器械</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="form-label">规格</label>
+                                <input type="text" name="specification" class="form-control"
+                                       th:value="${drug.specification}" placeholder="如：0.5g*24粒">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="form-label">单位</label>
+                                <select name="unit" class="form-control">
+                                    <option value="盒" th:selected="${drug.unit == '盒'}">盒</option>
+                                    <option value="瓶" th:selected="${drug.unit == '瓶'}">瓶</option>
+                                    <option value="袋" th:selected="${drug.unit == '袋'}">袋</option>
+                                    <option value="支" th:selected="${drug.unit == '支'}">支</option>
+                                    <option value="片" th:selected="${drug.unit == '片'}">片</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">进货价 (元)</label>
+                                <input type="number" step="0.01" name="purchasePrice" class="form-control"
+                                       th:value="${drug.purchasePrice}" placeholder="0.00">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">零售价 (元) <span class="text-danger">*</span></label>
+                                <input type="number" step="0.01" name="retailPrice" class="form-control"
+                                       th:value="${drug.retailPrice}" required placeholder="0.00">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">生产厂家</label>
+                                <input type="text" name="manufacturer" class="form-control"
+                                       th:value="${drug.manufacturer}" placeholder="生产厂家名称">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">描述</label>
+                                <textarea name="description" class="form-control" rows="2"
+                                          th:text="${drug.description}" placeholder="药品描述..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+                    <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> 保存</button>
+                    <a href="/drug/list" class="btn btn-secondary">返回</a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

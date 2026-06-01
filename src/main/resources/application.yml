@@ -1,0 +1,53 @@
+# ============================================================
+# 药房管理系统 - Spring Boot 主配置文件
+# ============================================================
+server:
+  port: 9090
+  servlet:
+    context-path: /
+    session:
+      timeout: 30m    # Session超时30分钟
+
+spring:
+  profiles:
+    active: dev
+
+  # Thymeleaf 配置
+  thymeleaf:
+    cache: false           # 开发时关闭缓存
+    encoding: UTF-8
+    mode: HTML
+    prefix: classpath:/templates/
+    suffix: .html
+
+  # 日期格式
+  mvc:
+    format:
+      date: yyyy-MM-dd
+      date-time: yyyy-MM-dd HH:mm:ss
+
+# MyBatis-Plus 配置
+mybatis-plus:
+  # 实体类包扫描
+  type-aliases-package: com.pharmacy.entity
+  # Mapper XML文件位置
+  mapper-locations: classpath*:/mapper/**/*.xml
+  configuration:
+    # 下划线转驼峰
+    map-underscore-to-camel-case: true
+    # 日志
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      # 主键策略：自增
+      id-type: auto
+      # 逻辑删除
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# 日志级别
+logging:
+  level:
+    com.pharmacy: debug
+    org.springframework: warn

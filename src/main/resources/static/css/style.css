@@ -1,0 +1,219 @@
+/* ============================================================
+ * 药房管理系统 - 自定义样式
+ * ============================================================ */
+
+body {
+    background-color: #f4f6f9;
+    font-family: "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+}
+
+/* 导航栏 */
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.3rem;
+}
+
+.navbar-brand i {
+    margin-right: 8px;
+}
+
+/* 侧边栏 */
+.sidebar {
+    position: fixed;
+    top: 56px;
+    bottom: 0;
+    left: 0;
+    z-index: 100;
+    padding: 0;
+    width: 220px;
+    background: #343a40;
+    overflow-y: auto;
+}
+
+.sidebar .nav-link {
+    color: #c2c7d0;
+    padding: 12px 20px;
+    font-size: 0.95rem;
+    border-left: 3px solid transparent;
+    transition: all 0.2s;
+}
+
+.sidebar .nav-link:hover {
+    color: #fff;
+    background: rgba(255,255,255,0.08);
+    border-left-color: #007bff;
+}
+
+.sidebar .nav-link.active {
+    color: #fff;
+    background: rgba(255,255,255,0.12);
+    border-left-color: #007bff;
+}
+
+.sidebar .nav-link i {
+    margin-right: 8px;
+    width: 18px;
+    text-align: center;
+}
+
+.sidebar .nav-header {
+    color: #6c757d;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    padding: 16px 20px 6px;
+    letter-spacing: 1px;
+}
+
+/* 主内容区 */
+.main-content {
+    margin-left: 220px;
+    padding: 20px;
+    padding-top: 76px;
+}
+
+/* 卡片 */
+.card {
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    margin-bottom: 20px;
+}
+
+.card-header {
+    background: #fff;
+    border-bottom: 1px solid #e9ecef;
+    font-weight: 600;
+    padding: 14px 20px;
+    border-radius: 8px 8px 0 0 !important;
+}
+
+/* 统计卡片 */
+.stat-card {
+    border-radius: 8px;
+    border: none;
+    color: #fff;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.stat-card .stat-icon {
+    font-size: 2.5rem;
+    opacity: 0.5;
+}
+
+.stat-card .stat-value {
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+.stat-card .stat-label {
+    font-size: 0.9rem;
+    opacity: 0.85;
+}
+
+.stat-card.primary { background: linear-gradient(135deg, #4e73df, #224abe); }
+.stat-card.success { background: linear-gradient(135deg, #1cc88a, #13855c); }
+.stat-card.warning { background: linear-gradient(135deg, #f6c23e, #dda20a); }
+.stat-card.danger  { background: linear-gradient(135deg, #e74a3b, #be2617); }
+
+/* 表格 */
+.table th {
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #6c757d;
+    border-top: none;
+}
+
+.table td {
+    vertical-align: middle;
+    font-size: 0.9rem;
+}
+
+/* 低库存预警行 */
+.table tr.low-stock {
+    background-color: #fff3f3 !important;
+}
+
+.table tr.low-stock td {
+    color: #e74a3b;
+    font-weight: 500;
+}
+
+/* 徽章 */
+.badge-lg {
+    font-size: 0.85rem;
+    padding: 5px 10px;
+}
+
+/* 分页 */
+.pagination {
+    margin-bottom: 0;
+}
+
+.page-link {
+    color: #4e73df;
+}
+
+/* 搜索框 */
+.search-box {
+    max-width: 300px;
+}
+
+/* 表单 */
+.form-label {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #495057;
+}
+
+/* 登录页面 */
+.login-page {
+    background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.login-card {
+    width: 420px;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+}
+
+.login-card .card-header {
+    text-align: center;
+    padding: 30px 20px;
+    background: transparent;
+    border-bottom: none;
+}
+
+.login-card .card-header h4 {
+    font-weight: bold;
+    color: #343a40;
+}
+
+.login-card .card-header p {
+    color: #6c757d;
+    margin-bottom: 0;
+    font-size: 0.9rem;
+}
+
+.login-card .card-body {
+    padding: 10px 30px 30px;
+}
+
+/* 响应式 */
+@media (max-width: 768px) {
+    .sidebar {
+        display: none;
+    }
+    .main-content {
+        margin-left: 0;
+    }
+    .login-card {
+        width: 90%;
+    }
+}

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户管理 - 药房管理系统</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-primary fixed-top">
+        <a class="navbar-brand" href="/index"><i class="fa fa-medkit"></i> 药房管理系统</a>
+        <ul class="navbar-nav ml-auto"><li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle text-white" href="#" data-toggle="dropdown"><i class="fa fa-user-circle"></i> <span th:text="${session.loginUser?.realName}"></span></a>
+            <div class="dropdown-menu dropdown-menu-right"><a class="dropdown-item" href="/logout"><i class="fa fa-sign-out"></i> 退出登录</a></div>
+        </li></ul>
+    </nav>
+    <div class="sidebar">
+        <div class="nav-header">主菜单</div><a class="nav-link" href="/index"><i class="fa fa-dashboard"></i> 系统首页</a>
+        <div class="nav-header">业务管理</div><a class="nav-link" href="/sales/list"><i class="fa fa-shopping-cart"></i> 销售管理</a>
+        <a class="nav-link" href="/purchase/list"><i class="fa fa-truck"></i> 采购管理</a><a class="nav-link" href="/stock/list"><i class="fa fa-cubes"></i> 库存管理</a>
+        <div class="nav-header">基础数据</div><a class="nav-link" href="/drug/list"><i class="fa fa-medkit"></i> 药品管理</a>
+        <a class="nav-link" href="/supplier/list"><i class="fa fa-building"></i> 供应商管理</a>
+        <div class="nav-header">系统管理</div><a class="nav-link active" href="/user/list"><i class="fa fa-users"></i> 用户管理</a>
+    </div>
+    <div class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="mb-0"><i class="fa fa-users"></i> 用户管理</h4>
+            <a href="/user/add" class="btn btn-primary"><i class="fa fa-plus"></i> 新增用户</a>
+        </div>
+        <div th:if="${success}" class="alert alert-success"><i class="fa fa-check-circle"></i> <span th:text="${success}"></span></div>
+        <div th:if="${error}" class="alert alert-danger"><i class="fa fa-exclamation-circle"></i> <span th:text="${error}"></span></div>
+
+        <div class="card"><div class="card-body">
+            <form class="form-inline" th:action="@{/user/list}" method="get">
+                <input type="text" name="keyword" class="form-control search-box mr-2" th:value="${keyword}" placeholder="搜索用户名/姓名...">
+                <button type="submit" class="btn btn-outline-primary"><i class="fa fa-search"></i> 搜索</button>
+                <a href="/user/list" class="btn btn-outline-secondary ml-2">重置</a>
+            </form>
+        </div></div>
+
+        <div class="card"><div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>ID</th><th>用户名</th><th>真实姓名</th><th>角色</th><th>电话</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead>
+                <tbody>
+                    <tr th:each="u : ${page.list}">
+                        <td th:text="${u.id}"></td>
+                        <td th:text="${u.username}"></td>
+                        <td th:text="${u.realName}"></td>
+                        <td>
+                            <span class="badge badge-danger" th:if="${u.role == 'admin'}" th:text="'管理员'"></span>
+                            <span class="badge badge-info" th:if="${u.role == 'operator'}" th:text="'操作员'"></span>
+                        </td>
+                        <td th:text="${u.phone}"></td>
+                        <td>
+                            <span class="badge badge-success" th:if="${u.status == 1}">启用</span>
+                            <span class="badge badge-secondary" th:if="${u.status == 0}">禁用</span>
+                        </td>
+                        <td th:text="${u.createTime}"></td>
+                        <td>
+                            <a th:href="@{/user/edit/{id}(id=${u.id})}" class="btn btn-sm btn-outline-primary"><i class="fa fa-edit"></i></a>
+                            <button class="btn btn-sm btn-outline-danger" th:onclick="'confirmDelete(\'/user/delete/' + ${u.id} + '\')'"><i class="fa fa-trash"></i></button>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(page.list)}"><td colspan="8" class="text-center text-muted py-4">暂无用户数据</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer" th:if="${page.pages > 1}">
+            <nav><ul class="pagination justify-content-center">
+                <li class="page-item" th:classappend="${page.hasPrevious} ? '' : 'disabled'"><a class="page-link" th:href="@{/user/list(pageNum=${page.pageNum-1}, keyword=${keyword})}">上一页</a></li>
+                <li class="page-item disabled"><span class="page-link" th:text="'第' + ${page.pageNum} + '/' + ${page.pages} + '页'"></span></li>
+                <li class="page-item" th:classappend="${page.hasNext} ? '' : 'disabled'"><a class="page-link" th:href="@{/user/list(pageNum=${page.pageNum+1}, keyword=${keyword})}">下一页</a></li>
+            </ul></nav>
+        </div></div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/common.js}"></script>
+</body>
+</html>

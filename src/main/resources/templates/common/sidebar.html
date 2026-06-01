@@ -1,0 +1,37 @@
+<!-- 公共侧边栏（根据角色显示不同菜单） -->
+<div th:fragment="sidebar(current)" class="sidebar">
+    <div class="nav-header">主菜单</div>
+    <a class="nav-link" th:classappend="${current == 'index'} ? 'active'" href="/index">
+        <i class="fa fa-dashboard"></i> 系统首页
+    </a>
+
+    <div class="nav-header">业务管理</div>
+    <a class="nav-link" th:classappend="${current == 'sales'} ? 'active'" href="/sales/list">
+        <i class="fa fa-shopping-cart"></i> 销售管理
+    </a>
+
+    <!-- 仅管理员可见 -->
+    <a th:if="${session.loginUser.role == 'admin'}" class="nav-link"
+       th:classappend="${current == 'purchase'} ? 'active'" href="/purchase/list">
+        <i class="fa fa-truck"></i> 采购管理
+    </a>
+    <a class="nav-link" th:classappend="${current == 'stock'} ? 'active'" href="/stock/list">
+        <i class="fa fa-cubes"></i> 库存管理
+    </a>
+
+    <!-- 仅管理员可见 -->
+    <th:block th:if="${session.loginUser.role == 'admin'}">
+    <div class="nav-header">基础数据</div>
+    <a class="nav-link" th:classappend="${current == 'drug'} ? 'active'" href="/drug/list">
+        <i class="fa fa-medkit"></i> 药品管理
+    </a>
+    <a class="nav-link" th:classappend="${current == 'supplier'} ? 'active'" href="/supplier/list">
+        <i class="fa fa-building"></i> 供应商管理
+    </a>
+
+    <div class="nav-header">系统管理</div>
+    <a class="nav-link" th:classappend="${current == 'user'} ? 'active'" href="/user/list">
+        <i class="fa fa-users"></i> 用户管理
+    </a>
+    </th:block>
+</div>

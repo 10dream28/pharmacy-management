@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>销售详情 - 药房管理系统</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-primary fixed-top">
+        <a class="navbar-brand" href="/index"><i class="fa fa-medkit"></i> 药房管理系统</a>
+        <ul class="navbar-nav ml-auto"><li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle text-white" href="#" data-toggle="dropdown"><i class="fa fa-user-circle"></i> <span th:text="${session.loginUser?.realName}"></span></a>
+            <div class="dropdown-menu dropdown-menu-right"><a class="dropdown-item" href="/logout"><i class="fa fa-sign-out"></i> 退出登录</a></div>
+        </li></ul>
+    </nav>
+    <div class="sidebar">
+        <div class="nav-header">主菜单</div><a class="nav-link" href="/index"><i class="fa fa-dashboard"></i> 系统首页</a>
+        <div class="nav-header">业务管理</div><a class="nav-link active" href="/sales/list"><i class="fa fa-shopping-cart"></i> 销售管理</a>
+        <a class="nav-link" href="/purchase/list"><i class="fa fa-truck"></i> 采购管理</a><a class="nav-link" href="/stock/list"><i class="fa fa-cubes"></i> 库存管理</a>
+        <div class="nav-header">基础数据</div><a class="nav-link" href="/drug/list"><i class="fa fa-medkit"></i> 药品管理</a>
+        <a class="nav-link" href="/supplier/list"><i class="fa fa-building"></i> 供应商管理</a>
+        <div class="nav-header">系统管理</div><a class="nav-link" href="/user/list"><i class="fa fa-users"></i> 用户管理</a>
+    </div>
+    <div class="main-content">
+        <h4 class="mb-4"><i class="fa fa-file-text"></i> 销售详情</h4>
+        <div class="card" th:if="${sales != null}">
+            <div class="card-header">
+                <span class="badge badge-primary badge-lg" th:text="${sales.salesNo}"></span>
+                <span class="text-muted ml-2" th:text="'创建时间：' + ${sales.createTime}"></span>
+            </div>
+            <div class="card-body">
+                <table class="table table-bordered">
+                    <tr><th width="150">销售单号</th><td th:text="${sales.salesNo}"></td></tr>
+                    <tr><th>药品名称</th><td th:text="${sales.drugName}"></td></tr>
+                    <tr><th>销售数量</th><td th:text="${sales.quantity}"></td></tr>
+                    <tr><th>零售单价</th><td th:text="'¥' + ${sales.retailPrice}"></td></tr>
+                    <tr><th>总金额</th><td><strong class="text-danger" th:text="'¥' + ${sales.totalAmount}"></strong></td></tr>
+                    <tr><th>顾客姓名</th><td th:text="${sales.customerName}"></td></tr>
+                    <tr><th>销售日期</th><td th:text="${sales.salesDate}"></td></tr>
+                    <tr><th>操作员</th><td th:text="${sales.operator}"></td></tr>
+                    <tr><th>备注</th><td th:text="${sales.remark}"></td></tr>
+                </table>
+                <a href="/sales/list" class="btn btn-secondary"><i class="fa fa-arrow-left"></i> 返回列表</a>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

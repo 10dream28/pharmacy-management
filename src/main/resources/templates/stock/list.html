@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>库存管理 - 药房管理系统</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-primary fixed-top">
+        <a class="navbar-brand" href="/index"><i class="fa fa-medkit"></i> 药房管理系统</a>
+        <ul class="navbar-nav ml-auto"><li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle text-white" href="#" data-toggle="dropdown"><i class="fa fa-user-circle"></i> <span th:text="${session.loginUser?.realName}"></span></a>
+            <div class="dropdown-menu dropdown-menu-right"><a class="dropdown-item" href="/logout"><i class="fa fa-sign-out"></i> 退出登录</a></div>
+        </li></ul>
+    </nav>
+    <div class="sidebar">
+        <div class="nav-header">主菜单</div><a class="nav-link" href="/index"><i class="fa fa-dashboard"></i> 系统首页</a>
+        <div class="nav-header">业务管理</div><a class="nav-link" href="/sales/list"><i class="fa fa-shopping-cart"></i> 销售管理</a>
+        <a th:if="${session.loginUser.role == 'admin'}" class="nav-link" href="/purchase/list"><i class="fa fa-truck"></i> 采购管理</a><a class="nav-link active" href="/stock/list"><i class="fa fa-cubes"></i> 库存管理</a>
+        <th:block th:if="${session.loginUser.role == 'admin'}"><div class="nav-header">基础数据</div><a class="nav-link" href="/drug/list"><i class="fa fa-medkit"></i> 药品管理</a>
+        <a class="nav-link" href="/supplier/list"><i class="fa fa-building"></i> 供应商管理</a>
+        <div class="nav-header">系统管理</div><a class="nav-link" href="/user/list"><i class="fa fa-users"></i> 用户管理</a></th:block>
+    </div>
+    <div class="main-content">
+        <h4 class="mb-3"><i class="fa fa-cubes"></i> 库存管理</h4>
+        <div th:if="${success}" class="alert alert-success"><i class="fa fa-check-circle"></i> <span th:text="${success}"></span></div>
+        <div th:if="${error}" class="alert alert-danger"><i class="fa fa-exclamation-circle"></i> <span th:text="${error}"></span></div>
+
+        <div class="card"><div class="card-body">
+            <form class="form-inline" th:action="@{/stock/list}" method="get">
+                <input type="text" name="keyword" class="form-control search-box mr-2" th:value="${keyword}" placeholder="搜索药品编码/名称...">
+                <div class="form-check mr-3">
+                    <input type="checkbox" name="lowStockOnly" value="true" class="form-check-input" id="lowStock" th:checked="${lowStockOnly}">
+                    <label class="form-check-label" for="lowStock">仅显示低库存</label>
+                </div>
+                <button type="submit" class="btn btn-outline-primary"><i class="fa fa-search"></i> 查询</button>
+                <a href="/stock/list" class="btn btn-outline-secondary ml-2">重置</a>
+            </form>
+        </div></div>
+
+        <div class="card"><div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>药品编码</th><th>药品名称</th><th>分类</th><th>规格</th><th>生产厂家</th><th>当前库存</th><th>最低阈值</th><th>最高阈值</th><th>状态</th><th>操作</th></tr></thead>
+                <tbody>
+                    <tr th:each="s : ${page.list}" th:classappend="${s.currentQuantity <= s.minThreshold} ? 'low-stock'">
+                        <td th:text="${s.drugCode}"></td>
+                        <td th:text="${s.drugName}"></td>
+                        <td th:text="${s.category}"></td>
+                        <td th:text="${s.specification}"></td>
+                        <td th:text="${s.manufacturer}"></td>
+                        <td>
+                            <span class="badge badge-success" th:if="${s.currentQuantity > s.minThreshold}" th:text="${s.currentQuantity}">充足</span>
+                            <span class="badge badge-danger" th:if="${s.currentQuantity <= s.minThreshold}" th:text="${s.currentQuantity}">不足</span>
+                        </td>
+                        <td th:text="${s.minThreshold}"></td>
+                        <td th:text="${s.maxThreshold}"></td>
+                        <td>
+                            <span class="badge badge-success" th:if="${s.currentQuantity > s.minThreshold}">正常</span>
+                            <span class="badge badge-danger" th:if="${s.currentQuantity <= s.minThreshold}">需补货</span>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" data-toggle="modal" data-target="#checkModal"
+                                    th:attr="data-drugid=${s.drugId},data-drugname=${s.drugName}">
+                                <i class="fa fa-check-square"></i> 盘点
+                            </button>
+                            <button class="btn btn-sm btn-outline-warning" data-toggle="modal" data-target="#thresholdModal"
+                                    th:attr="data-drugid=${s.drugId},data-min=${s.minThreshold},data-max=${s.maxThreshold}">
+                                <i class="fa fa-sliders"></i> 阈值
+                            </button>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(page.list)}"><td colspan="10" class="text-center text-muted py-4">暂无库存数据</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer" th:if="${page.pages > 1}">
+            <nav><ul class="pagination justify-content-center">
+                <li class="page-item" th:classappend="${page.hasPrevious} ? '' : 'disabled'"><a class="page-link" th:href="@{/stock/list(pageNum=${page.pageNum-1}, keyword=${keyword}, lowStockOnly=${lowStockOnly})}">上一页</a></li>
+                <li class="page-item disabled"><span class="page-link" th:text="'第' + ${page.pageNum} + '/' + ${page.pages} + '页'"></span></li>
+                <li class="page-item" th:classappend="${page.hasNext} ? '' : 'disabled'"><a class="page-link" th:href="@{/stock/list(pageNum=${page.pageNum+1}, keyword=${keyword}, lowStockOnly=${lowStockOnly})}">下一页</a></li>
+            </ul></nav>
+        </div></div>
+    </div>
+
+    <!-- 盘点弹窗 -->
+    <div class="modal fade" id="checkModal">
+        <div class="modal-dialog"><div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title"><i class="fa fa-check-square"></i> 库存盘点</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button></div>
+            <form th:action="@{/stock/check}" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="drugId" id="checkDrugId">
+                    <p>药品：<strong id="checkDrugName"></strong></p>
+                    <div class="form-group">
+                        <label>实际库存数量 <span class="text-danger">*</span></label>
+                        <input type="number" name="actualQuantity" class="form-control" required min="0">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">确认盘点</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                </div>
+            </form>
+        </div></div>
+    </div>
+
+    <!-- 阈值设置弹窗 -->
+    <div class="modal fade" id="thresholdModal">
+        <div class="modal-dialog"><div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title"><i class="fa fa-sliders"></i> 库存阈值设置</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button></div>
+            <form th:action="@{/stock/threshold}" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="drugId" id="thresholdDrugId">
+                    <div class="form-group">
+                        <label>最低库存阈值</label>
+                        <input type="number" name="minThreshold" id="minThreshold" class="form-control" required min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>最高库存阈值</label>
+                        <input type="number" name="maxThreshold" id="maxThreshold" class="form-control" required min="1">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">保存设置</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                </div>
+            </form>
+        </div></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        $('#checkModal').on('show.bs.modal', function(e) {
+            var btn = $(e.relatedTarget);
+            $('#checkDrugId').val(btn.data('drugid'));
+            $('#checkDrugName').text(btn.data('drugname'));
+        });
+        $('#thresholdModal').on('show.bs.modal', function(e) {
+            var btn = $(e.relatedTarget);
+            $('#thresholdDrugId').val(btn.data('drugid'));
+            $('#minThreshold').val(btn.data('min'));
+            $('#maxThreshold').val(btn.data('max'));
+        });
+    </script>
+</body>
+</html>

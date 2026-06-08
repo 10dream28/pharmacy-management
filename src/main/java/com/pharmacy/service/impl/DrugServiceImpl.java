@@ -70,10 +70,18 @@ public class DrugServiceImpl extends ServiceImpl<DrugMapper, Drug> implements Dr
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteDrug(Integer id) {
-        // 先按drug_id删除库存记录，再删除药品
-        LambdaQueryWrapper<Stock> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Stock::getDrugId, id);
-        stockMapper.delete(wrapper);
+        // 1. 检查药品是否存在
+        Drug drug = drugMapper.selectById(id);
+        if (drug == null) {
+            throw new RuntimeException("药品不存在（ID：" + id + "）");
+        }
+
+        // 2. 删除库存记录（物理删除）
+        LambdaQueryWrapper<Stock> stockWrapper = new LambdaQueryWrapper<>();
+        stockWrapper.eq(Stock::getDrugId, id);
+        stockMapper.delete(stockWrapper);
+
+        // 3. 逻辑删除药品（历史销售/采购记录保留，仍可查看关联的药品名称）
         return drugMapper.deleteById(id) > 0;
     }
 }

@@ -1,7 +1,6 @@
 package com.pharmacy.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
-import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import java.time.LocalDateTime;
 
 /**
@@ -23,19 +22,19 @@ public class Stock {
     private LocalDateTime updateTime;
 
     // ============ 非数据库字段（关联查询） ============
-    @TableField(insertStrategy = FieldStrategy.NEVER, updateStrategy = FieldStrategy.NEVER)
+    @TableField(exist = false)
     private String drugName;
 
-    @TableField(insertStrategy = FieldStrategy.NEVER, updateStrategy = FieldStrategy.NEVER)
+    @TableField(exist = false)
     private String drugCode;
 
-    @TableField(insertStrategy = FieldStrategy.NEVER, updateStrategy = FieldStrategy.NEVER)
+    @TableField(exist = false)
     private String category;
 
-    @TableField(insertStrategy = FieldStrategy.NEVER, updateStrategy = FieldStrategy.NEVER)
+    @TableField(exist = false)
     private String specification;
 
-    @TableField(insertStrategy = FieldStrategy.NEVER, updateStrategy = FieldStrategy.NEVER)
+    @TableField(exist = false)
     private String manufacturer;
 
     // ============ Getter / Setter ============

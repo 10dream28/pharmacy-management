@@ -21,21 +21,32 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        // 检查admin用户是否存在
+        // 仅在admin用户不存在时创建（首次启动），避免每次重启都重置密码
         User admin = userMapper.selectByUsername("admin");
-        if (admin != null) {
-            // 重置admin密码为正确BCrypt编码的 "admin123"
+        if (admin == null) {
+            admin = new User();
+            admin.setUsername("admin");
             admin.setPassword(passwordEncoder.encode("admin123"));
-            userMapper.updateById(admin);
-            System.out.println("[DataInitializer] Admin password has been reset to: admin123");
+            admin.setRealName("系统管理员");
+            admin.setRole("admin");
+            admin.setPhone("13800000001");
+            admin.setStatus(1);
+            userMapper.insert(admin);
+            System.out.println("[DataInitializer] Admin account created (admin / admin123)");
         }
 
-        // 检查zhangsan用户是否存在，重置密码
+        // 仅在zhangsan用户不存在时创建
         User zhangsan = userMapper.selectByUsername("zhangsan");
-        if (zhangsan != null) {
+        if (zhangsan == null) {
+            zhangsan = new User();
+            zhangsan.setUsername("zhangsan");
             zhangsan.setPassword(passwordEncoder.encode("user123"));
-            userMapper.updateById(zhangsan);
-            System.out.println("[DataInitializer] zhangsan password has been reset to: user123");
+            zhangsan.setRealName("张三");
+            zhangsan.setRole("operator");
+            zhangsan.setPhone("13800000002");
+            zhangsan.setStatus(1);
+            userMapper.insert(zhangsan);
+            System.out.println("[DataInitializer] Operator account created (zhangsan / user123)");
         }
     }
 }

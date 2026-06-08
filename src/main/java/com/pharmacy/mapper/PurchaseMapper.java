@@ -29,7 +29,7 @@ public interface PurchaseMapper extends BaseMapper<Purchase> {
      * 生成采购单号
      */
     @Select("SELECT CONCAT('CG', DATE_FORMAT(NOW(), '%Y%m%d'), " +
-            "LPAD(IFNULL(MAX(SUBSTRING(purchase_no, 15, 3)) + 1, 1), 3, '0')) " +
+            "LPAD(IFNULL(MAX(SUBSTRING(purchase_no, 11, 3)) + 1, 1), 3, '0')) " +
             "FROM purchase WHERE purchase_no LIKE CONCAT('CG', DATE_FORMAT(NOW(), '%Y%m%d'), '%')")
     String generatePurchaseNo();
 }

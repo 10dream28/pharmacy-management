@@ -28,11 +28,11 @@ public class Purchase {
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 
-    // ============ 非数据库字段（关联查询，禁止DML操作） ============
-    @TableField(insertStrategy = FieldStrategy.NEVER, updateStrategy = FieldStrategy.NEVER)
+    // ============ 非数据库字段（关联查询） ============
+    @TableField(exist = false)
     private String supplierName;
 
-    @TableField(insertStrategy = FieldStrategy.NEVER, updateStrategy = FieldStrategy.NEVER)
+    @TableField(exist = false)
     private String drugName;
 
     // ============ Getter / Setter ============

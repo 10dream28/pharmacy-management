@@ -28,17 +28,17 @@ public class Sales {
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 
-    // ============ 非数据库字段（关联查询，禁止DML） ============
-    @TableField(insertStrategy = FieldStrategy.NEVER, updateStrategy = FieldStrategy.NEVER)
+    // ============ 非数据库字段（关联查询） ============
+    @TableField(exist = false)
     private String drugName;
 
-    @TableField(insertStrategy = FieldStrategy.NEVER, updateStrategy = FieldStrategy.NEVER)
+    @TableField(exist = false)
     private String drugCode;
 
-    @TableField(insertStrategy = FieldStrategy.NEVER, updateStrategy = FieldStrategy.NEVER)
+    @TableField(exist = false)
     private String specification;
 
-    @TableField(insertStrategy = FieldStrategy.NEVER, updateStrategy = FieldStrategy.NEVER)
+    @TableField(exist = false)
     private String manufacturer;
 
     // ============ Getter / Setter ============

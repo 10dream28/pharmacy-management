@@ -1,7 +1,6 @@
 package com.pharmacy.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
-import com.baomidou.mybatisplus.annotation.FieldStrategy;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -41,6 +40,10 @@ public class Drug {
     /** 药品描述 */
     private String description;
 
+    /** 逻辑删除（0-未删除, 1-已删除） */
+    @TableLogic
+    private Integer deleted;
+
     /** 创建时间 */
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
@@ -49,9 +52,8 @@ public class Drug {
     @TableField(fill = FieldFill.INSERT_UPDATE)
     private LocalDateTime updateTime;
 
-    // ============ 非数据库字段 ============
-    /** 当前库存数量（关联查询） */
-    @TableField(insertStrategy = FieldStrategy.NEVER, updateStrategy = FieldStrategy.NEVER)
+    // ============ 非数据库字段（关联查询） ============
+    @TableField(exist = false)
     private Integer stockQuantity;
 
     // ============ Getter / Setter ============
@@ -84,6 +86,9 @@ public class Drug {
 
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+
+    public Integer getDeleted() { return deleted; }
+    public void setDeleted(Integer deleted) { this.deleted = deleted; }
 
     public LocalDateTime getCreateTime() { return createTime; }
     public void setCreateTime(LocalDateTime createTime) { this.createTime = createTime; }

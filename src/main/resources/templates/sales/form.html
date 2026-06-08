@@ -36,9 +36,8 @@
                         <select name="drugId" id="drugSelect" class="form-control" required onchange="updatePrice()">
                             <option value="">-- 请选择药品 --</option>
                             <option th:each="d : ${drugs}" th:value="${d.id}"
-                                    th:data-price="${d.retailPrice}"
-                                    th:data-stock="${d.stockQuantity}"
-                                    th:text="${d.drugName + ' | ' + (d.specification != null ? d.specification : '') + ' | 库存:' + d.stockQuantity + ' | ¥' + d.retailPrice}"></option>
+                                    th:attr="data-price=${d.retailPrice},data-stock=${d.stockQuantity}"
+                                    th:text="${d.drugName} + ' | 库存:' + ${d.stockQuantity} + ' | ¥' + ${d.retailPrice}"></option>
                         </select>
                     </div></div>
                     <div class="col-md-2"><div class="form-group">

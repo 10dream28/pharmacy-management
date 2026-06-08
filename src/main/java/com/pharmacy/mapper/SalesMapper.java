@@ -44,7 +44,7 @@ public interface SalesMapper extends BaseMapper<Sales> {
      * 生成销售单号
      */
     @Select("SELECT CONCAT('XS', DATE_FORMAT(NOW(), '%Y%m%d'), " +
-            "LPAD(IFNULL(MAX(SUBSTRING(sales_no, 15, 3)) + 1, 1), 3, '0')) " +
+            "LPAD(IFNULL(MAX(SUBSTRING(sales_no, 11, 3)) + 1, 1), 3, '0')) " +
             "FROM sales WHERE sales_no LIKE CONCAT('XS', DATE_FORMAT(NOW(), '%Y%m%d'), '%')")
     String generateSalesNo();
 

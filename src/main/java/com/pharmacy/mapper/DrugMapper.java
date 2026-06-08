@@ -18,8 +18,9 @@ public interface DrugMapper extends BaseMapper<Drug> {
      */
     @Select("SELECT d.*, COALESCE(s.current_quantity, 0) AS stockQuantity " +
             "FROM drug d LEFT JOIN stock s ON d.id = s.drug_id " +
-            "WHERE d.drug_name LIKE CONCAT('%', #{keyword}, '%') " +
-            "   OR d.drug_code LIKE CONCAT('%', #{keyword}, '%') " +
+            "WHERE d.deleted = 0 " +
+            "  AND (d.drug_name LIKE CONCAT('%', #{keyword}, '%') " +
+            "   OR d.drug_code LIKE CONCAT('%', #{keyword}, '%')) " +
             "ORDER BY d.create_time DESC")
     IPage<Drug> selectPageWithStock(Page<Drug> page, @Param("keyword") String keyword);
 
@@ -28,7 +29,7 @@ public interface DrugMapper extends BaseMapper<Drug> {
      */
     @Select("SELECT d.*, COALESCE(s.current_quantity, 0) AS stockQuantity " +
             "FROM drug d LEFT JOIN stock s ON d.id = s.drug_id " +
-            "WHERE d.category = #{category} " +
+            "WHERE d.deleted = 0 AND d.category = #{category} " +
             "ORDER BY d.drug_name")
     List<Drug> selectByCategory(@Param("category") String category);
 
@@ -37,6 +38,7 @@ public interface DrugMapper extends BaseMapper<Drug> {
      */
     @Select("SELECT d.*, COALESCE(s.current_quantity, 0) AS stockQuantity " +
             "FROM drug d LEFT JOIN stock s ON d.id = s.drug_id " +
+            "WHERE d.deleted = 0 " +
             "ORDER BY d.drug_name")
     List<Drug> selectAllWithStock();
 }
